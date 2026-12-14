@@ -21,8 +21,9 @@ set_property(TARGET wind_rose PROPERTY VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_CU
 include(CTest)
 if(BUILD_TESTING)
     add_executable(wind_rose_tests "ОПИ 9/wind_rose_tests.cpp")
-    target_link_libraries(wind_rose_tests PRIVATE wind_processing)
-    foreach(case OnlySelectedMonth FractionalAverage ZeroWind)
+    target_link_libraries(wind_rose_tests PRIVATE wind_records wind_processing)
+    foreach(case OnlySelectedMonth FractionalAverage ZeroWind EmptyMonth InvalidMonth LargeSpeeds
+                 DirectionFilter SpeedFilter SortsByBothCriteria ReadsNonnegativeDate)
         add_test(NAME ${case} COMMAND wind_rose_tests ${case})
     endforeach()
 
@@ -44,7 +45,7 @@ if(BUILD_TESTING)
         set_property(TARGET wind_rose_native_tests PROPERTY VS_GLOBAL_ProjectSubType NativeUnitTestProject)
         target_compile_definitions(wind_rose_native_tests PRIVATE WIND_NATIVE_TESTS NOMINMAX)
         target_include_directories(wind_rose_native_tests SYSTEM PRIVATE "${unit_test_dir}/include")
-        target_link_libraries(wind_rose_native_tests PRIVATE wind_processing "${unit_test_lib}")
+        target_link_libraries(wind_rose_native_tests PRIVATE wind_records wind_processing "${unit_test_lib}")
         add_test(NAME NativeUnitTests COMMAND "${vstest}" "$<TARGET_FILE:wind_rose_native_tests>"
                  /Logger:Console -- RunConfiguration.TreatNoTestsAsError=true)
     endif()
