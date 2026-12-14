@@ -53,15 +53,27 @@ int main(int argc, char* argv[]) {
         printRecords(rows.data(), size);
 
         for (;;) {
-            cout << "\n1 — фильтрация; 0 — выход\nВыбор: ";
-            if (readNumber(0, 1) == 0) return 0;
-
-            cout << "1 — West/NorthWest/North; 2 — скорость строго больше 5 м/с\nВыбор: ";
-            const WindPredicate predicates[]{isWestOrNorth, isAboveFive};
-            const auto check = predicates[readNumber(1, 2) - 1];
-            int resultSize;
-            unique_ptr<WindRecord*[]> filtered(filterRecords(rows.data(), size, check, resultSize));
-            printRecords(filtered.get(), resultSize);
+            cout << "\n1 — фильтрация; 2 — сортировка; 0 — выход\nВыбор: ";
+            const int action = readNumber(0, 2);
+            if (action == 0) return 0;
+            if (action == 1) {
+                cout << "1 — West/NorthWest/North; 2 — скорость строго больше 5 м/с\nВыбор: ";
+                const WindPredicate predicates[]{isWestOrNorth, isAboveFive};
+                const auto check = predicates[readNumber(1, 2) - 1];
+                int resultSize;
+                unique_ptr<WindRecord*[]> filtered(filterRecords(rows.data(), size, check, resultSize));
+                printRecords(filtered.get(), resultSize);
+            } else {
+                cout << "Метод: 1 — шейкерный; 2 — слиянием\nВыбор: ";
+                const WindSort methods[]{shakerSort, mergeSort};
+                const auto sort = methods[readNumber(1, 2) - 1];
+                cout << "Критерий: 1 — скорость по убыванию; 2 — направление, месяц, день по возрастанию\nВыбор: ";
+                const WindComparator criteria[]{compareBySpeedDescending, compareByDirectionAndDate};
+                const auto compare = criteria[readNumber(1, 2) - 1];
+                auto sorted = rows;
+                sort(sorted.data(), size, compare);
+                printRecords(sorted.data(), size);
+            }
         }
     } catch (const exception& error) {
         cerr << "Ошибка: " << error.what() << '\n';
