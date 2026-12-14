@@ -8,3 +8,6 @@
 8 4 West 3.7
 9 5 NorthEast 8.0
 10 5 North 4.9
+11 6 SouthEast 5.0
+12 6 West 0.0
+13 6 NorthWest 6.5
