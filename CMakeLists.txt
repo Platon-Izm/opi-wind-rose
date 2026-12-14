@@ -11,6 +11,7 @@ else()
 endif()
 
 add_library(wind_records STATIC "ОПИ 8/file_reader.cpp" "ОПИ 8/wind_rose.cpp")
+add_library(wind_processing STATIC "ОПИ 9/process.cpp")
 add_executable(wind_rose "ОПИ 8/main.cpp")
 target_link_libraries(wind_rose PRIVATE wind_records)
 configure_file("ОПИ 8/data.txt" data.txt COPYONLY)
