@@ -7,6 +7,7 @@
 #include <vector>
 
 // nullopt означает, что за выбранный месяц нет записей.
+// Месяц вне 1–12 или недопустимая скорость в этом месяце — invalid_argument.
 std::optional<double> averageWindSpeedForMonth(const std::vector<WindRecord>& records, int month);
 
 #endif

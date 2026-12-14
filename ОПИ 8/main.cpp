@@ -1,10 +1,15 @@
 #include "file_reader.h"
+#include "../ОПИ 9/processing.h"
 
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 using namespace std;
 
@@ -33,13 +38,16 @@ int readNumber(int minValue, int maxValue) {
 }
 
 int main(int argc, char* argv[]) {
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+#endif
     const string fileName = argc > 1 ? argv[1] : "data.txt";
     try {
         ifstream input(fileName);
         if (!input) throw runtime_error("Не удалось открыть файл " + fileName + '.');
         auto records = readWindRecords(input);
 
-        cout << "Лабораторная работа №8. Система контроля версий Git\n"
+        cout << "Лабораторные работы №8 и №9\n"
              << "Вариант 6 — Роза ветров\n"
              << "Автор: Платон Измайлович\n"
              << "Группа: 26ПИнж1д\n"
@@ -53,8 +61,8 @@ int main(int argc, char* argv[]) {
         printRecords(rows.data(), size);
 
         for (;;) {
-            cout << "\n1 — фильтрация; 2 — сортировка; 0 — выход\nВыбор: ";
-            const int action = readNumber(0, 2);
+            cout << "\n1 — фильтрация; 2 — сортировка; 3 — средняя скорость за месяц; 0 — выход\nВыбор: ";
+            const int action = readNumber(0, 3);
             if (action == 0) return 0;
             if (action == 1) {
                 cout << "1 — West/NorthWest/North; 2 — скорость строго больше 5 м/с\nВыбор: ";
@@ -63,7 +71,7 @@ int main(int argc, char* argv[]) {
                 int resultSize;
                 unique_ptr<WindRecord*[]> filtered(filterRecords(rows.data(), size, check, resultSize));
                 printRecords(filtered.get(), resultSize);
-            } else {
+            } else if (action == 2) {
                 cout << "Метод: 1 — шейкерный; 2 — слиянием\nВыбор: ";
                 const WindSort methods[]{shakerSort, mergeSort};
                 const auto sort = methods[readNumber(1, 2) - 1];
@@ -73,6 +81,14 @@ int main(int argc, char* argv[]) {
                 auto sorted = rows;
                 sort(sorted.data(), size, compare);
                 printRecords(sorted.data(), size);
+            } else {
+                cout << "Введите номер месяца (1–12): ";
+                const auto average = averageWindSpeedForMonth(records, readNumber(1, 12));
+                if (average) {
+                    cout << "Средняя скорость ветра: " << fixed << setprecision(2) << *average << " м/с\n";
+                } else {
+                    cout << "За этот месяц записей нет.\n";
+                }
             }
         }
     } catch (const exception& error) {
